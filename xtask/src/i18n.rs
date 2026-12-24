@@ -10,9 +10,9 @@
 //! non-zero exit for CI; `--add-missing` writes the uncovered command labels into the English
 //! catalog under `cmd.<command id>` so a translator only has to fill in the other catalogs.
 //!
-//! German and Korean predate the coverage guards and are still partial, so their gaps are
-//! reported but do not fail `--check`; the catalogs delivered complete (`COMPLETE`) may not
-//! regress.
+//! Every catalog may be partial: gaps fall back to English in the app and are reported here
+//! without failing `--check`. No language is held to carry every English message (#22114 pilot
+//! proposal).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -22,9 +22,10 @@ use serde_json::{Map, Value};
 /// Where the catalogs live, and the file the English one must lead.
 const DIR: &str = "assets/locales";
 
-/// Catalogs delivered complete: a missing message here fails `--check`. English is the source
-/// catalog and is checked implicitly; keep this in step with `COMPLETE` in `ui-egui::i18n`.
-const COMPLETE: &[&str] = &["ar", "he", "ja", "vi", "zh"];
+/// Catalogs held to carry every English message: none under the pilot proposal (#22114);
+/// every missing message is reported but falls back to English. English is the source and is
+/// checked implicitly; keep this in step with `COMPLETE` in `ui-egui::i18n`.
+const COMPLETE: &[&str] = &[];
 
 /// Languages that write their own punctuation with no space around it ("、", "（…）"), so a message
 /// that starts or ends with a space in English has no space to keep there.
@@ -145,7 +146,7 @@ fn run_with_registry(root: &Path, args: &[&str], registry: impl FnOnce() -> Resu
         if report.reported_only() > 0 {
             println!(
                 "i18n: every complete catalog ({}) carries every English message; {}; \
-                 {} message(s) are still missing from the partial catalogs (de, ko)",
+                 {} message(s) are missing from catalogs and fall back to English",
                 COMPLETE.join(", "),
                 if labels { "every command label is translatable" } else { "command labels not checked here" },
                 report.reported_only()

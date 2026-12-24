@@ -90,13 +90,13 @@ English message with a US spelling is added, add its UK spelling there too.
 A message a locale never received falls back to English silently, so a gap shows up only as a row
 that looks untranslated. Two guards catch that in the build:
 
-- `every_complete_catalog_carries_every_english_message` — adding a key to `en.json`
-  without giving it to a complete catalog fails the tests. English is the source catalog,
-  Arabic, Hebrew, Japanese and Chinese are delivered complete; Bosnian, Croatian, Serbian, Georgian and Latvian carry
-  every English message today but are not held to it, so a new label may follow later in them; Danish, German, Spanish, Basque, Finnish, Galician, Italian, Korean, Malay, Norwegian Bokmål, Polish, Brazilian Portuguese, European Portuguese, Russian, French, Ukrainian and
-  Turkish are partial — their gaps fall back to English and are reported by `cargo xtask i18n` without
-  failing the build. A new label needs en, ar, he, ja, zh, de and ko; Russian, French, Ukrainian and Malay may
-  follow later.
+- `every_complete_catalog_carries_every_english_message` — kept for the complete-catalog
+  policy, but `COMPLETE` is now empty under the #22114 pilot proposal: no language is held
+  to carry every English message. Every catalog may be partial; a message a locale lacks
+  falls back to English and `cargo xtask i18n` reports the gap without failing the build.
+  A new key can land in English (and in whichever catalogs its author can translate) and
+  other languages follow at their own pace, as the Arabic, Hebrew, Japanese, Vietnamese and
+  Chinese communities choose.
 - `every_toolbar_tab_and_panel_is_in_the_english_catalog` — tabs and panels reach the UI as bare
   source strings, resolved only by the English-label adapter, so a heading missing from `en.json`
   can never translate.
