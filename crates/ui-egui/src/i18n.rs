@@ -726,6 +726,39 @@ pub fn tr_engine_error(error: &str) -> String {
             "This geometry comes after the sketch in the timeline. Choose earlier geometry or use a later sketch.",
             "sketch.error.geometry_later_in_timeline",
         ),
+        ("zero-length line", "sketch.error.zero_length_line"),
+        ("radius must be positive", "sketch.error.radius_positive"),
+        ("radius must be less than 1e8", "sketch.error.radius_too_large"),
+        ("the points must differ", "sketch.error.points_differ"),
+        ("the points are collinear", "sketch.error.points_collinear"),
+        ("the rectangle's sides are missing", "sketch.error.rectangle_sides_missing"),
+        ("the corner arcs are missing", "sketch.error.corner_arcs_missing"),
+        ("the rectangle lost its bottom side", "sketch.error.rectangle_bottom_missing"),
+        ("the rectangle lost its right side", "sketch.error.rectangle_right_missing"),
+        ("the corner arcs lost their centres", "sketch.error.corner_arcs_centre_missing"),
+        ("the rectangle's corners must be finite and distinct", "sketch.error.rectangle_corners_finite"),
+        ("the square's corners must be finite and distinct", "sketch.error.square_corners_finite"),
+        ("the corners must differ in x and y", "sketch.error.corners_differ_xy"),
+        ("the corner must differ from the centre in x and y", "sketch.error.corner_differs_centre_xy"),
+        ("the corner must be off the anchored edge and off its perpendicular through the anchor", "sketch.error.corner_off_anchored_edge"),
+        ("p0 and p1 must differ", "sketch.error.p0_p1_differ"),
+        ("p2 must not be on the first edge", "sketch.error.p2_on_first_edge"),
+        ("`direction` must be [dx, dy]", "sketch.error.direction_pair"),
+        ("`direction` must be a non-zero vector", "sketch.error.direction_nonzero"),
+        ("`width` must be positive", "sketch.error.width_positive"),
+        ("`width` must be less than 1e9", "sketch.error.width_too_large"),
+        ("`equal` must be true or false", "sketch.error.equal_boolean"),
+        ("`points` must be a list", "sketch.error.points_list"),
+        ("`activate_part` must be true or false", "sketch.error.activate_part_boolean"),
+        ("`restore_marker` must be a boolean", "sketch.error.restore_marker_boolean"),
+        ("no sketch is being edited", "sketch.error.no_active_sketch"),
+        ("a component sketch needs an explicit complete author_path", "sketch.error.component_author_path_required"),
+        (
+            "sketch author placement is ambiguous; provide exact author_path or activate the intended occurrence",
+            "sketch.error.author_placement_ambiguous",
+        ),
+        ("sketch author placement is missing", "sketch.error.author_placement_missing"),
+        ("invalid author_path id", "sketch.error.author_path_id"),
     ] {
         if text == english {
             return tr_by_id(id).to_string();
@@ -899,6 +932,57 @@ mod tests {
         assert_eq!(super::tr_engine_error(&message), expected);
         assert_eq!(super::tr_engine_error(&format!("invalid parameters for `component.delete`: {message}")), expected);
         assert_eq!(super::tr_engine_error("another error"), "another error");
+    }
+
+    #[test]
+    fn sketch_validation_errors_follow_the_catalog() {
+        install();
+        let messages = [
+            ("zero-length line", "sketch.error.zero_length_line"),
+            ("radius must be positive", "sketch.error.radius_positive"),
+            ("radius must be less than 1e8", "sketch.error.radius_too_large"),
+            ("the points must differ", "sketch.error.points_differ"),
+            ("the points are collinear", "sketch.error.points_collinear"),
+            ("the rectangle's sides are missing", "sketch.error.rectangle_sides_missing"),
+            ("the corner arcs are missing", "sketch.error.corner_arcs_missing"),
+            ("the rectangle lost its bottom side", "sketch.error.rectangle_bottom_missing"),
+            ("the rectangle lost its right side", "sketch.error.rectangle_right_missing"),
+            ("the corner arcs lost their centres", "sketch.error.corner_arcs_centre_missing"),
+            ("the rectangle's corners must be finite and distinct", "sketch.error.rectangle_corners_finite"),
+            ("the square's corners must be finite and distinct", "sketch.error.square_corners_finite"),
+            ("the corners must differ in x and y", "sketch.error.corners_differ_xy"),
+            ("the corner must differ from the centre in x and y", "sketch.error.corner_differs_centre_xy"),
+            ("the corner must be off the anchored edge and off its perpendicular through the anchor", "sketch.error.corner_off_anchored_edge"),
+            ("p0 and p1 must differ", "sketch.error.p0_p1_differ"),
+            ("p2 must not be on the first edge", "sketch.error.p2_on_first_edge"),
+            ("`direction` must be [dx, dy]", "sketch.error.direction_pair"),
+            ("`direction` must be a non-zero vector", "sketch.error.direction_nonzero"),
+            ("`width` must be positive", "sketch.error.width_positive"),
+            ("`width` must be less than 1e9", "sketch.error.width_too_large"),
+            ("`equal` must be true or false", "sketch.error.equal_boolean"),
+            ("`points` must be a list", "sketch.error.points_list"),
+            ("`activate_part` must be true or false", "sketch.error.activate_part_boolean"),
+            ("`restore_marker` must be a boolean", "sketch.error.restore_marker_boolean"),
+            ("no sketch is being edited", "sketch.error.no_active_sketch"),
+            ("a component sketch needs an explicit complete author_path", "sketch.error.component_author_path_required"),
+            (
+                "sketch author placement is ambiguous; provide exact author_path or activate the intended occurrence",
+                "sketch.error.author_placement_ambiguous",
+            ),
+            ("sketch author placement is missing", "sketch.error.author_placement_missing"),
+            ("invalid author_path id", "sketch.error.author_path_id"),
+        ];
+        for (english, id) in messages {
+            assert_eq!(Locale::for_language("en").text(id), english, "{id}: the engine's English is the catalog's");
+            assert_eq!(super::tr_engine_error(english), english, "{id}");
+            for language in ["es", "ca"] {
+                let _scope = scope(language);
+                let translated = Locale::for_language(language).text(id);
+                assert_ne!(translated, english, "{language}: {id} must be translated");
+                assert_eq!(super::tr_engine_error(english), translated);
+                assert_eq!(super::tr_engine_error(&format!("invalid parameters for `sketch.line`: {english}")), translated);
+            }
+        }
     }
 
     #[test]

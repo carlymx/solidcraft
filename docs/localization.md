@@ -63,6 +63,35 @@ Catalogs are parsed once and looked up through ordered maps. This is offline loc
 not a claim of zero runtime overhead. The catalog tests check registered locale IDs,
 translation keys, and placeholder consistency. Run `cargo xtask ci` before submitting changes.
 
+## Engine and kernel error messages
+
+Engine, kernel and document errors stay in English for scripts, MCP and logs. The interface
+translates them where it shows them: `tr_engine_error()` for a command's refusal or a feature's
+error in the status bar and the messages list, and `Locale::diagnostic()` for warnings and notes
+shown in dialogs, the timeline and reports (`crates/ui-egui/src/i18n.rs`).
+
+A message shown to a user gets a stable id in the catalog, following the existing pattern:
+
+- `<domain>.error.<slug>` in `snake_case`: `sketch.error.radius_positive`,
+  `fillet.error.closed_tool`, `surface.error.law_angle_needs_law`. The domain is the command or
+  tool that refuses; do not reuse an id for a new sentence, and do not change an id when the
+  English wording is polished.
+- The English message in `en.json` is the same sentence the engine produces. A fixed message
+  is matched exactly in `tr_engine_error()`/`diagnostic()`; a message with values is matched by
+  a small function that extracts them and fills named placeholders (`{id}`, `{count}`,
+  `{axis}`), like `point_error_id()` for `sketch.error.point_is_fixed`.
+- Translate the whole sentence as one message, so a translator can reorder its parts.
+  Placeholders, command ids, field names in backticks, units and format names stay as written.
+- Fallback is English: a message the interface does not recognise yet, or an id a locale lacks,
+  is shown unchanged. A new key therefore needs `en.json` and whichever catalogs its author
+  can translate; other languages follow when their translators add it.
+- Add a test in `crates/ui-egui/src/i18n.rs` showing the English text matches the engine's and
+  that `tr_engine_error()` follows the catalog in the languages the pull request adds.
+
+The first batch (30 `sketch.error.*` messages for sketch creation and its parameter refusals)
+is in this branch as the pilot of the proposal; the remaining engine and kernel messages are
+added in the same way, a few per pull request.
+
 ## Terms
 
 The [glossary](book/src/reference/glossary.md) gives one English term for each idea, and each
