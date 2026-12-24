@@ -72,8 +72,8 @@ shown in dialogs, the timeline and reports (`crates/ui-egui/src/i18n.rs`).
 
 A message shown to a user gets a stable id in the catalog, following the existing pattern:
 
-- `<domain>.error.<slug>` in `snake_case`: `sketch.error.radius_positive`,
-  `fillet.error.closed_tool`, `surface.error.law_angle_needs_law`. The domain is the command or
+- `<domain>.error.<slug>` in `snake_case`: existing `sketch.error.radius_positive`,
+  `boundary_fill.error.closed_tools`, `joint.error.limit_order`. The domain is the command or
   tool that refuses; do not reuse an id for a new sentence, and do not change an id when the
   English wording is polished.
 - The English message in `en.json` is the same sentence the engine produces. A fixed message
